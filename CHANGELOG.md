@@ -14,6 +14,11 @@ All notable changes are recorded here. The format follows
   without editing the script; the results header records which budget produced it.
   Thanks to @ompanda01 (#4).
 
+### Fixed
+- The `service` extra now caps `opentelemetry-api` below 1.46. Its 1.46.0 release
+  breaks the request logger in FastAPI 0.165, so every request failed on a fresh install.
+  CI was not affected because it installs from the pinned lock file.
+
 ## [1.0.0] - 2026-11-17
 
 ### Fixed
