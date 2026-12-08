@@ -181,3 +181,22 @@ def test_end_to_end_comparison() -> None:
     )
     single = evaluate("x", plain, questions[:1])
     assert single.questions[0].metrics["mrr"] > 0
+
+
+def test_paired_difference_follows_the_same_questions() -> None:
+    from rag_eval.evaluation.harness import QuestionResult, RunResult, paired_difference
+
+    def run(name: str, values: list[float]) -> RunResult:
+        return RunResult(
+            name, [QuestionResult(f"q{i}", True, {"mrr": v}, "") for i, v in enumerate(values)]
+        )
+
+    # Question difficulty varies a lot, but b is always exactly 0.1 better.
+    a = run("a", [0.1, 0.9, 0.3, 0.7, math.nan])
+    b = run("b", [0.2, 1.0, 0.4, 0.8, 0.5])
+    diff = paired_difference(a, b, "mrr")
+    assert diff.n == 4
+    assert diff.mean == pytest.approx(0.1)
+    assert diff.low == pytest.approx(0.1) and diff.high == pytest.approx(0.1)
+    with pytest.raises(ValueError, match="different questions"):
+        paired_difference(a, run("c", [0.5]), "mrr")

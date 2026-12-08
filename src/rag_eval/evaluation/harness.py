@@ -139,3 +139,26 @@ def report(runs: Sequence[RunResult], metrics: Sequence[str] = REPORT_METRICS) -
     n = len(runs[0].questions) if runs else 0
     note = f"\n{n} questions. Mean and 95% bootstrap interval; lower is better for hallucination."
     return "\n".join([head, rule, *rows]) + "\n" + note + "\n"
+
+
+def paired_difference(
+    a: RunResult, b: RunResult, metric: str, samples: int = 2000, seed: int = 0
+) -> Estimate:
+    """Mean of ``b`` minus ``a`` per question, with a 95% paired bootstrap interval.
+
+    Both runs must cover the same questions. Resampling question pairs, rather than each
+    run on its own, removes the part of the spread that comes from some questions being
+    hard for every configuration, so the interval on the difference is narrower than
+    two separate intervals suggest. Questions where either run has no value for the
+    metric (for example recall on an unanswerable question) are left out.
+    """
+    first = {q.qid: q.metrics.get(metric, math.nan) for q in a.questions}
+    second = {q.qid: q.metrics.get(metric, math.nan) for q in b.questions}
+    if first.keys() != second.keys():
+        raise ValueError(f"{a.name} and {b.name} were run on different questions")
+    deltas = [
+        second[qid] - first[qid]
+        for qid in first
+        if not math.isnan(first[qid]) and not math.isnan(second[qid])
+    ]
+    return bootstrap(deltas, samples=samples, seed=seed)

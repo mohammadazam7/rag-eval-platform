@@ -76,6 +76,11 @@ What the numbers say:
   one on this benchmark yet.
 - The intervals are wide at 44 questions. Hybrid and BM25 overlap on every metric, so
   the honest conclusion is "no evidence hybrid helps here", not "hybrid is worse".
+  Pairing the runs question by question (`evaluation.harness.paired_difference`) gives
+  the same answer with a tighter interval: hybrid minus BM25 is -0.11 MRR
+  [-0.23, +0.01] and -0.06 recall@5 [-0.19, +0.06], both still including zero. The
+  hashing retriever is the one row the pairing settles: -0.21 MRR [-0.36, -0.06] and
+  -0.28 recall@5 [-0.47, -0.08] against BM25, worse beyond the noise.
 - Re-ranking moves gold chunks up (MRR and nDCG rise over plain hybrid) but the
   extractive backend then answers fewer answerable questions (20 of 36, against 24 for
   plain hybrid and 25 for BM25), because it keeps only 4 chunks and the re-ranker trades
