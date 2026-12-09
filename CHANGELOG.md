@@ -6,6 +6,8 @@ All notable changes are recorded here. The format follows
 ## [Unreleased]
 
 ### Added
+- `evaluation.harness.paired_difference`: the per-question difference between two runs on
+  the same questions, with a paired bootstrap interval.
 - The web page now answers questions in the browser. BM25 retrieval and the extractive
   answerer are ported to TypeScript and tested for parity with the Python pipeline on
   all 44 benchmark questions; answers link to their source passage, and the benchmark
