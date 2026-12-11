@@ -6,6 +6,8 @@ All notable changes are recorded here. The format follows
 ## [Unreleased]
 
 ### Added
+- `evaluation.harness.paired_table`: several runs against one baseline, labelled better or
+  worse only when the paired interval excludes zero.
 - `evaluation.harness.paired_difference`: the per-question difference between two runs on
   the same questions, with a paired bootstrap interval.
 - The web page now answers questions in the browser. BM25 retrieval and the extractive

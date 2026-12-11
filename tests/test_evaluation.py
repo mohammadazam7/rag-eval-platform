@@ -200,3 +200,22 @@ def test_paired_difference_follows_the_same_questions() -> None:
     assert diff.low == pytest.approx(0.1) and diff.high == pytest.approx(0.1)
     with pytest.raises(ValueError, match="different questions"):
         paired_difference(a, run("c", [0.5]), "mrr")
+
+
+def test_the_paired_table_marks_only_differences_beyond_the_noise() -> None:
+    from rag_eval.evaluation.harness import QuestionResult, RunResult, paired_table
+
+    def run(name: str, values: list[float]) -> RunResult:
+        return RunResult(
+            name, [QuestionResult(f"q{i}", True, {"mrr": v}, "") for i, v in enumerate(values)]
+        )
+
+    base = run("BM25", [0.5, 0.6, 0.4, 0.7, 0.5, 0.6])
+    up = run("always better", [v + 0.2 for v in [0.5, 0.6, 0.4, 0.7, 0.5, 0.6]])
+    mixed = run("mixed", [0.9, 0.2, 0.8, 0.3, 0.6, 0.5])
+    lines = paired_table(base, [up, mixed], ["mrr"]).splitlines()
+    assert lines[0] == "| Against BM25 | mrr |"
+    assert lines[2].startswith("| always better | +0.200") and lines[2].endswith("better |")
+    assert lines[3].endswith("within noise |")
+    with pytest.raises(ValueError, match="at least one run"):
+        paired_table(base, [], ["mrr"])
