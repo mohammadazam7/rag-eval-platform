@@ -81,6 +81,9 @@ What the numbers say:
   [-0.23, +0.01] and -0.06 recall@5 [-0.19, +0.06], both still including zero. The
   hashing retriever is the one row the pairing settles: -0.21 MRR [-0.36, -0.06] and
   -0.28 recall@5 [-0.47, -0.08] against BM25, worse beyond the noise.
+  `paired_table(bm25_run, other_runs, ["mrr", "recall@5"])` prints that comparison as a
+  Markdown table and labels a cell better or worse only when its interval excludes
+  zero; everything else reads "within noise".
 - Re-ranking moves gold chunks up (MRR and nDCG rise over plain hybrid) but the
   extractive backend then answers fewer answerable questions (20 of 36, against 24 for
   plain hybrid and 25 for BM25), because it keeps only 4 chunks and the re-ranker trades
