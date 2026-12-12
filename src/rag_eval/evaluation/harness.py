@@ -76,6 +76,8 @@ class RunResult:
 
 def bootstrap(values: Sequence[float], samples: int = 2000, seed: int = 0) -> Estimate:
     """Mean with a 95% percentile bootstrap interval; deterministic for a given seed."""
+    if samples < 1:
+        raise ValueError("samples must be at least 1")
     n = len(values)
     if n == 0:
         return Estimate(math.nan, math.nan, math.nan, 0)

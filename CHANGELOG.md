@@ -17,6 +17,7 @@ All notable changes are recorded here. The format follows
   Thanks to @ompanda01 (#4).
 
 ### Fixed
+- `bootstrap(..., samples=0)` raises a clear `ValueError` instead of an `IndexError`.
 - The `service` extra now caps `opentelemetry-api` below 1.46. Its 1.46.0 release
   breaks the request logger in FastAPI 0.165, so every request failed on a fresh install.
   CI was not affected because it installs from the pinned lock file.

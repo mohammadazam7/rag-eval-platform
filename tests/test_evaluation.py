@@ -200,3 +200,12 @@ def test_paired_difference_follows_the_same_questions() -> None:
     assert diff.low == pytest.approx(0.1) and diff.high == pytest.approx(0.1)
     with pytest.raises(ValueError, match="different questions"):
         paired_difference(a, run("c", [0.5]), "mrr")
+
+
+def test_bootstrap_refuses_zero_samples_instead_of_an_index_error() -> None:
+    from rag_eval.evaluation.harness import bootstrap
+
+    with pytest.raises(ValueError, match="at least 1"):
+        bootstrap([0.1, 0.2], samples=0)
+    single = bootstrap([0.1, 0.3], samples=1)
+    assert single.low == single.high and single.n == 2
