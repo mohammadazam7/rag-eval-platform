@@ -162,3 +162,30 @@ def paired_difference(
         if not math.isnan(first[qid]) and not math.isnan(second[qid])
     ]
     return bootstrap(deltas, samples=samples, seed=seed)
+
+
+def paired_table(baseline: RunResult, runs: Sequence[RunResult], metrics: Sequence[str]) -> str:
+    """Each run against ``baseline``, one Markdown row per run and one column per metric.
+
+    Cells are the paired difference with its 95% interval, marked ``better`` or
+    ``worse`` only when the interval excludes zero, so a reader does not mistake noise
+    for a win. Which direction is better is taken from the sign: every metric here is
+    higher-is-better.
+    """
+    if not runs:
+        raise ValueError("give at least one run to compare with the baseline")
+    lines = [
+        f"| Against {baseline.name} | " + " | ".join(metrics) + " |",
+        "|---" * (len(metrics) + 1) + "|",
+    ]
+    for run in runs:
+        cells = []
+        for metric in metrics:
+            d = paired_difference(baseline, run, metric)
+            if d.n == 0:
+                cells.append("n/a")
+                continue
+            verdict = "better" if d.low > 0 else "worse" if d.high < 0 else "within noise"
+            cells.append(f"{d.mean:+.3f} [{d.low:+.3f}, {d.high:+.3f}] {verdict}")
+        lines.append(f"| {run.name} | " + " | ".join(cells) + " |")
+    return "\n".join(lines) + "\n"
